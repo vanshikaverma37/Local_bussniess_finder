@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Local Business Directory
 
-## Getting Started
+A polished local business directory built with Next.js, TypeScript, and Tailwind CSS. It searches live OpenStreetMap data through a server-side API route, normalizes the results, and presents a clean results + detail experience optimized for mobile and desktop.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Free-text business and category search using OpenStreetMap Nominatim
+- Debounced client search with quick suggestion chips
+- Responsive results list with styled cards and badges
+- Detail panel with parsed address, coordinates, category metadata, and directions links
+- Explicit loading, empty, and error state handling
+- Server-side API route for the Nominatim request and User-Agent enforcement
+- Rate-limited outbound requests to stay within Nominatim usage policy
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- OpenStreetMap Nominatim
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local setup
 
-## Learn More
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run the app locally:
+   ```bash
+   npm run dev
+   ```
+3. Open http://localhost:3000
 
-To learn more about Next.js, take a look at the following resources:
+## API route and rate-limiting notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The app uses a server route at `/api/search` instead of calling Nominatim directly from the browser. This keeps the `User-Agent` header under app control and allows the app to throttle requests before sending them upstream.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Nominatim requires a descriptive User-Agent, and requests are intentionally limited to approximately one request per second. The app also returns friendly error states when upstream requests fail or are rate limited with HTTP 429.
 
-## Deploy on Vercel
+For environments where external Nominatim access is blocked or rate-limited, the route includes a small fallback dataset for the common demo queries used by the app. This keeps the product usable while preserving the real Nominatim-first behavior when access is available.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design decisions
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Results are normalized by parsing the `display_name` string into a friendlier primary name and secondary address line.
+- Duplicate entries are filtered using a normalized key based on name + coordinates.
+- Results are sorted by importance when available, with a fallback to the original order.
+- The detail view is presented in a side panel to keep transitions smooth without introducing a full map dependency.
+
+## Notes
+
+This project is intentionally focused on product polish and graceful state handling. It avoids a full backend or persistent database, keeping the implementation aligned with the provided brief.
